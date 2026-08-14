@@ -1,0 +1,33 @@
+<%- include('partials/header', { pageTitle: 'צור קשר' }) %>
+
+<section class="page-header">
+  <div class="container">
+    <h1>צור קשר</h1>
+    <p>שאלות, הצעות שיתוף פעולה או תמיכה - נשמח לשמוע מכם</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container narrow">
+    <% if (sent) { %>
+      <div class="alert alert-success">✅ ההודעה נשלחה בהצלחה! ניצור קשר בהקדם.</div>
+    <% } %>
+    <% if (errors && errors.length) { %>
+      <div class="alert alert-error">אנא מלאו את כל השדות.</div>
+    <% } %>
+    <form action="/contact" method="POST" class="order-form card">
+      <label>שם מלא *
+        <input type="text" name="name" required value="<%= formData.name || '' %>" />
+      </label>
+      <label>אימייל *
+        <input type="email" name="email" required value="<%= formData.email || '' %>" />
+      </label>
+      <label>הודעה *
+        <textarea name="message" rows="5" required><%= formData.message || '' %></textarea>
+      </label>
+      <button type="submit" class="btn btn-primary btn-lg btn-block">שליחה</button>
+    </form>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

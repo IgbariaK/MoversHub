@@ -1,0 +1,38 @@
+<%- include('../partials/header', { pageTitle: 'ניהול מובילים' }) %>
+<%- include('../partials/admin-nav') %>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header-row">
+      <h1>ניהול מובילים (<%= movers.length %>)</h1>
+      <a href="/admin/movers/new" class="btn btn-primary">+ מוביל חדש</a>
+    </div>
+    <div class="table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr><th>שם</th><th>עיר</th><th>שירותים</th><th>דירוג</th><th>מקדם מחיר</th><th>מאומת</th><th></th></tr>
+        </thead>
+        <tbody>
+          <% movers.forEach(m => { %>
+            <tr>
+              <td><a href="/movers/<%= m.id %>" target="_blank"><%= m.name %></a></td>
+              <td><%= m.city %></td>
+              <td><%= m.servicesArr.length %></td>
+              <td>⭐ <%= m.rating.toFixed(1) %></td>
+              <td><%= m.price_factor %></td>
+              <td><%= m.verified ? '✓' : '—' %></td>
+              <td class="admin-actions">
+                <a href="/admin/movers/<%= m.id %>/edit">עריכה</a>
+                <form action="/admin/movers/<%= m.id %>/delete" method="POST" onsubmit="return confirm('למחוק את <%= m.name %>?');">
+                  <button type="submit" class="link-btn link-btn-danger">מחיקה</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

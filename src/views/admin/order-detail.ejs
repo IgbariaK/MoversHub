@@ -1,0 +1,46 @@
+<%- include('../partials/header', { pageTitle: 'הזמנה #' + order.id }) %>
+<%- include('../partials/admin-nav') %>
+
+<section class="section">
+  <div class="container">
+    <a href="/admin/orders">← חזרה לרשימת הזמנות</a>
+    <h1>הזמנה #<%= order.id %></h1>
+    <div class="mover-detail-grid">
+      <div class="card">
+        <h3>פרטי לקוח</h3>
+        <p><strong>שם:</strong> <%= order.customer_name %></p>
+        <p><strong>טלפון:</strong> <%= order.phone %></p>
+        <p><strong>אימייל:</strong> <%= order.email || '—' %></p>
+        <p><strong>הערות:</strong> <%= order.notes || '—' %></p>
+      </div>
+      <div class="card">
+        <h3>פרטי הובלה</h3>
+        <p><strong>שירות:</strong> <%= order.service_type %> (<%= order.home_size %>)</p>
+        <p><strong>מסלול:</strong> <%= order.from_city %> ← <%= order.to_city %></p>
+        <p><strong>תאריך:</strong> <%= order.move_date || '—' %></p>
+        <p><strong>קומות:</strong> <%= order.floor_from %> ← <%= order.floor_to %> (מעלית: <%= order.has_elevator ? 'כן' : 'לא' %>)</p>
+        <p><strong>שירותים נלווים:</strong> <%= JSON.parse(order.addons || '[]').join(', ') || '—' %></p>
+        <p><strong>סטטוס:</strong> <span class="status-pill status-<%= order.status %>"><%= order.status %></span></p>
+      </div>
+    </div>
+
+    <h2>הצעות מחיר שנשלחו (<%= quotes.length %>)</h2>
+    <div class="table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>מוביל</th><th>עיר</th><th>מחיר כולל</th><th>נבחר?</th></tr></thead>
+        <tbody>
+          <% quotes.forEach(q => { %>
+            <tr>
+              <td><%= q.mover_name %></td>
+              <td><%= q.mover_city %></td>
+              <td>₪<%= q.total_price.toLocaleString('he-IL') %></td>
+              <td><%= order.chosen_mover_id === q.mover_id ? '✓' : '' %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

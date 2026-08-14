@@ -1,0 +1,120 @@
+<%- include('partials/header', { pageTitle: 'דף הבית' }) %>
+
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-text">
+      <span class="eyebrow">עשרות מובילים • השוואת מחירים חינמית</span>
+      <h1>מוצאים את המוביל הנכון, במחיר הכי משתלם</h1>
+      <p>אתר <strong>הובלות חומרים</strong> מרכז עשרות חברות הובלה מרחבי הארץ - העברת דירות ומשרדים, הובלות קטנות, מחסנים ומפעלים. תבקשו הצעת מחיר אחת, ונשווה עבורכם בין המובילים - כולל שירותים נלווים כמו אריזה, פירוק והרכבת רהיטים, הובלת מנוף ואחסנה.</p>
+      <div class="hero-actions">
+        <a href="/order" class="btn btn-primary btn-lg">קבלו השוואת מחירים חינם</a>
+        <a href="/movers" class="btn btn-ghost btn-lg">צפו בכל המובילים</a>
+      </div>
+      <div class="hero-stats">
+        <div><strong><%= stats.moverCount %>+</strong><span>מובילים רשומים</span></div>
+        <div><strong><%= stats.cityCount %></strong><span>ערים מכוסות</span></div>
+        <div><strong><%= stats.avgRating %></strong><span>דירוג ממוצע ⭐</span></div>
+      </div>
+    </div>
+    <div class="hero-card">
+      <h3>קבלו השוואת מחירים מהירה</h3>
+      <form action="/movers" method="GET" class="quick-search">
+        <label>
+          סוג שירות
+          <select name="service">
+            <option value="">כל השירותים</option>
+            <% serviceTypes.forEach(s => { %>
+              <option value="<%= s.key %>"><%= s.icon %> <%= s.label %></option>
+            <% }) %>
+          </select>
+        </label>
+        <label>
+          עיר
+          <select name="city">
+            <option value="">כל הארץ</option>
+            <% cities.forEach(c => { %>
+              <option value="<%= c %>"><%= c %></option>
+            <% }) %>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">חיפוש מובילים</button>
+      </form>
+      <p class="hero-card-note">או <a href="/order">מלאו טופס הזמנה מלא</a> לקבלת הצעות מחיר מדויקות מכמה מובילים בבת אחת.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section services-section">
+  <div class="container">
+    <h2 class="section-title">כל שירותי ההובלה במקום אחד</h2>
+    <p class="section-subtitle">מדירת סטודיו ועד מפעל שלם - לכל צורך יש אצלנו מוביל מתאים</p>
+    <div class="service-grid">
+      <% serviceTypes.forEach(s => { %>
+        <a href="/movers?service=<%= s.key %>" class="service-card">
+          <span class="service-icon"><%= s.icon %></span>
+          <h3><%= s.label %></h3>
+          <p><%= s.description %></p>
+          <span class="service-unit"><%= s.unit %></span>
+        </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section how-it-works">
+  <div class="container">
+    <h2 class="section-title">איך זה עובד?</h2>
+    <div class="steps-grid">
+      <div class="step">
+        <span class="step-num">1</span>
+        <h3>ממלאים טופס אחד</h3>
+        <p>מספרים לנו על ההובלה - סוג, ערים, גודל ושירותים נלווים כמו אריזה או מנוף.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">2</span>
+        <h3>מקבלים השוואת מחירים</h3>
+        <p>המערכת מאתרת מובילים מתאימים באזור ומציגה טבלת מחירים שקופה ומדורגת.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">3</span>
+        <h3>בוחרים ומזמינים</h3>
+        <p>בוחרים את ההצעה המשתלמת ביותר ויוצרים קשר ישירות עם המוביל שנבחר.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section featured-section">
+  <div class="container">
+    <div class="section-header-row">
+      <div>
+        <h2 class="section-title">מובילים מובילים 🏆</h2>
+        <p class="section-subtitle">החברות המדורגות הכי גבוה באתר</p>
+      </div>
+      <a href="/movers" class="btn btn-ghost">לכל המובילים ←</a>
+    </div>
+    <div class="mover-grid">
+      <% featuredMovers.forEach(m => { %>
+        <%- include('partials/mover-card', { m }) %>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section addons-section">
+  <div class="container addons-inner">
+    <div>
+      <h2 class="section-title">גם לשירותים נלווים - יש השוואת מחירים</h2>
+      <p class="section-subtitle">לא רק ההובלה עצמה. אנחנו משווים גם את השירותים שהופכים אותה לפשוטה יותר:</p>
+      <ul class="addon-list">
+        <li>📦 <strong>אריזה מקצועית</strong> - צוות אורז עבורכם את כל התכולה</li>
+        <li>🔧 <strong>פירוק והרכבת רהיטים</strong> - כולל מטבחים וארונות</li>
+        <li>🏗️ <strong>הובלות מנוף</strong> - פתרון לקומות גבוהות ללא מעלית</li>
+        <li>🗄️ <strong>אחסנה</strong> - זמנית או ארוכת טווח, במחסנים מאובטחים</li>
+      </ul>
+      <a href="/order" class="btn btn-primary">בקשו הצעת מחיר כוללת</a>
+    </div>
+    <div class="addons-visual" aria-hidden="true">🚚📦🏗️🗄️🔧</div>
+  </div>
+</section>
+<%- include('partials/footer') %>

@@ -1,0 +1,30 @@
+<%
+const SERVICE_ICONS = {
+  apartment_move: '🏠', office_move: '🏢', small_move: '📦',
+  warehouse_move: '🏭', storage: '🗄️'
+};
+const estimatedPrice = Math.round((2200 * m.price_factor) / 10) * 10;
+%>
+<article class="mover-card">
+  <div class="mover-card-top">
+    <div class="mover-avatar" style="background: <%= m.color %>"><%= m.name.trim().charAt(0) %></div>
+    <div>
+      <h3><a href="/movers/<%= m.id %>"><%= m.name %></a></h3>
+      <p class="mover-location">📍 <%= m.city %><% if (m.verified) { %><span class="badge badge-verified">✓ מאומת</span><% } %></p>
+    </div>
+  </div>
+  <div class="mover-rating">
+    <span class="stars">⭐ <%= m.rating.toFixed(1) %></span>
+    <span class="reviews">(<%= m.reviews_count %> ביקורות)</span>
+  </div>
+  <div class="mover-services">
+    <% m.servicesArr.slice(0, 4).forEach(key => { %>
+      <span class="chip"><%= SERVICE_ICONS[key] || '•' %></span>
+    <% }) %>
+  </div>
+  <div class="mover-card-bottom">
+    <span class="mover-price">החל מ-<strong>₪<%= estimatedPrice.toLocaleString('he-IL') %></strong></span>
+    <a href="/movers/<%= m.id %>" class="btn btn-sm btn-ghost">פרופיל</a>
+    <a href="/order?mover_id=<%= m.id %>&service=<%= m.servicesArr[0] %>" class="btn btn-sm btn-primary">הצעת מחיר</a>
+  </div>
+</article>

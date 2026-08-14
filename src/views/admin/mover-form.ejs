@@ -1,0 +1,82 @@
+<%- include('../partials/header', { pageTitle: mover ? 'עריכת מוביל' : 'מוביל חדש' }) %>
+<%- include('../partials/admin-nav') %>
+
+<section class="section">
+  <div class="container narrow">
+    <h1><%= mover ? 'עריכת ' + mover.name : 'מוביל חדש' %></h1>
+    <form action="<%= mover ? '/admin/movers/' + mover.id + '/edit' : '/admin/movers/new' %>" method="POST" class="order-form card">
+      <div class="form-row">
+        <label>שם החברה *
+          <input type="text" name="name" required value="<%= mover ? mover.name : '' %>" />
+        </label>
+        <label>עיר ראשית *
+          <select name="city" required>
+            <% cities.forEach(c => { %><option value="<%= c %>" <%= mover && mover.city === c ? 'selected' : '' %>><%= c %></option><% }) %>
+          </select>
+        </label>
+      </div>
+      <label>אזורי פעילות (ערים מופרדות בפסיק)
+        <input type="text" name="regions" value="<%= mover ? mover.regionsArr.join(', ') : '' %>" placeholder="תל אביב, רמת גן, חולון" />
+      </label>
+      <div class="form-row">
+        <label>טלפון *
+          <input type="text" name="phone" required value="<%= mover ? mover.phone : '' %>" />
+        </label>
+        <label>אימייל
+          <input type="email" name="email" value="<%= mover ? mover.email || '' : '' %>" />
+        </label>
+      </div>
+      <div class="form-row">
+        <label>שנת ייסוד
+          <input type="number" name="founded_year" min="1950" max="2026" value="<%= mover ? mover.founded_year : 2015 %>" />
+        </label>
+        <label>צבע (לוגו/אווטאר)
+          <input type="color" name="color" value="<%= mover ? mover.color : '#2563eb' %>" />
+        </label>
+      </div>
+      <label>תיאור
+        <textarea name="description" rows="3"><%= mover ? mover.description : '' %></textarea>
+      </label>
+
+      <h3>שירותים מוצעים</h3>
+      <div class="addon-checkboxes">
+        <% serviceTypes.forEach(s => { %>
+          <label class="checkbox-card">
+            <input type="checkbox" name="services" value="<%= s.key %>" <%= mover && mover.servicesArr.includes(s.key) ? 'checked' : '' %> />
+            <span><%= s.icon %> <strong><%= s.label %></strong></span>
+          </label>
+        <% }) %>
+      </div>
+
+      <h3>מחירי שירותים נלווים (השאירו ריק לשימוש במחיר ברירת מחדל)</h3>
+      <div class="form-row">
+        <% addonServices.forEach(a => { %>
+          <label><%= a.icon %> <%= a.label %> (₪)
+            <input type="number" name="addon_<%= a.key %>" value="<%= mover && mover.addon_prices[a.key] ? mover.addon_prices[a.key] : '' %>" placeholder="<%= a.default_price %>" />
+          </label>
+        <% }) %>
+      </div>
+
+      <h3>דירוג ומחיר</h3>
+      <div class="form-row">
+        <label>דירוג (0-5)
+          <input type="number" name="rating" step="0.1" min="0" max="5" value="<%= mover ? mover.rating : 4.5 %>" />
+        </label>
+        <label>מספר ביקורות
+          <input type="number" name="reviews_count" value="<%= mover ? mover.reviews_count : 0 %>" />
+        </label>
+      </div>
+      <label>מקדם מחיר (1.0 = ממוצע, פחות = זול יותר, יותר = יקר יותר)
+        <input type="number" name="price_factor" step="0.01" min="0.5" max="2" value="<%= mover ? mover.price_factor : 1.0 %>" />
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" name="verified" <%= !mover || mover.verified ? 'checked' : '' %> />
+        מוביל מאומת
+      </label>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block"><%= mover ? 'שמירת שינויים' : 'יצירת מוביל' %></button>
+    </form>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

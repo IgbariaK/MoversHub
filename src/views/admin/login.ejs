@@ -1,0 +1,21 @@
+<%- include('../partials/header', { pageTitle: 'כניסת מנהלים' }) %>
+
+<section class="section">
+  <div class="container narrow" style="max-width:420px;">
+    <h1 style="text-align:center;">🔐 כניסת מנהלים</h1>
+    <% if (error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+    <form action="/admin/login" method="POST" class="order-form card">
+      <label>שם משתמש
+        <input type="text" name="username" required autofocus />
+      </label>
+      <label>סיסמה
+        <input type="password" name="password" required />
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">כניסה</button>
+    </form>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,64 @@
+<%- include('partials/header', { pageTitle: 'כל המובילים' }) %>
+
+<section class="page-header">
+  <div class="container">
+    <h1>כל המובילים</h1>
+    <p>סננו לפי סוג שירות, עיר ומיון - והשוו בין <%= movers.length %> מובילים תואמים</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container movers-layout">
+    <aside class="filters-panel">
+      <form id="filtersForm" action="/movers" method="GET">
+        <h3>סינון</h3>
+        <label>
+          סוג שירות
+          <select name="service" id="filterService">
+            <option value="">כל השירותים</option>
+            <% serviceTypes.forEach(s => { %>
+              <option value="<%= s.key %>" <%= filters.service === s.key ? 'selected' : '' %>><%= s.icon %> <%= s.label %></option>
+            <% }) %>
+          </select>
+        </label>
+        <label>
+          עיר
+          <select name="city" id="filterCity">
+            <option value="">כל הארץ</option>
+            <% cities.forEach(c => { %>
+              <option value="<%= c %>" <%= filters.city === c ? 'selected' : '' %>><%= c %></option>
+            <% }) %>
+          </select>
+        </label>
+        <label>
+          מיון
+          <select name="sort" id="filterSort">
+            <option value="">ברירת מחדל</option>
+            <option value="rating" <%= filters.sort === 'rating' ? 'selected' : '' %>>דירוג גבוה</option>
+            <option value="price" <%= filters.sort === 'price' ? 'selected' : '' %>>מחיר - מהזול ליקר</option>
+            <option value="reviews" <%= filters.sort === 'reviews' ? 'selected' : '' %>>הכי הרבה ביקורות</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">סנן</button>
+        <a href="/movers" class="btn btn-ghost btn-block">איפוס</a>
+      </form>
+    </aside>
+
+    <div class="movers-results">
+      <% if (movers.length === 0) { %>
+        <div class="empty-state">
+          <p>😕 לא נמצאו מובילים התואמים לסינון שבחרתם.</p>
+          <a href="/movers" class="btn btn-primary">איפוס סינון</a>
+        </div>
+      <% } else { %>
+        <div class="mover-grid" id="moversGrid">
+          <% movers.forEach(m => { %>
+            <%- include('partials/mover-card', { m }) %>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,65 @@
+<%- include('partials/header', { pageTitle: mover.name }) %>
+
+<section class="section mover-profile">
+  <div class="container">
+    <div class="mover-hero">
+      <div class="mover-avatar mover-avatar-lg" style="background: <%= mover.color %>"><%= mover.name.trim().charAt(0) %></div>
+      <div>
+        <h1><%= mover.name %> <% if (mover.verified) { %><span class="badge badge-verified">✓ מוביל מאומת</span><% } %></h1>
+        <p class="mover-location">📍 <%= mover.city %> · פועלת מאז <%= mover.founded_year %></p>
+        <div class="mover-rating">
+          <span class="stars">⭐ <%= mover.rating.toFixed(1) %></span>
+          <span class="reviews">(<%= mover.reviews_count %> ביקורות)</span>
+        </div>
+      </div>
+      <div class="mover-hero-cta">
+        <a href="/order?mover_id=<%= mover.id %>&service=<%= mover.servicesArr[0] %>" class="btn btn-primary btn-lg">בקשו הצעת מחיר</a>
+        <p class="mover-phone">☎️ <%= mover.phone %></p>
+      </div>
+    </div>
+
+    <p class="mover-description"><%= mover.description %></p>
+
+    <div class="mover-detail-grid">
+      <div class="card">
+        <h3>שירותים שהחברה מציעה</h3>
+        <ul class="service-list">
+          <% serviceTypes.forEach(s => { %>
+            <li><span class="service-icon-sm"><%= s.icon %></span> <strong><%= s.label %></strong> - <%= s.description %></li>
+          <% }) %>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>שירותים נלווים ומחירון משוער</h3>
+        <table class="price-table">
+          <thead><tr><th>שירות</th><th>מחיר</th><th>יחידה</th></tr></thead>
+          <tbody>
+            <% addonServices.forEach(a => {
+              const price = mover.addon_prices[a.key] || a.default_price; %>
+              <tr>
+                <td><%= a.icon %> <%= a.label %></td>
+                <td>₪<%= price.toLocaleString('he-IL') %></td>
+                <td><%= a.unit %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        <p class="table-note">* המחירים הינם הערכה ראשונית. המחיר הסופי ייקבע מול המוביל בהתאם להיקף העבודה.</p>
+      </div>
+    </div>
+
+    <div class="mover-regions card">
+      <h3>אזורי פעילות</h3>
+      <div class="chip-row">
+        <% mover.regionsArr.forEach(r => { %><span class="chip chip-lg"><%= r %></span><% }) %>
+      </div>
+    </div>
+
+    <div class="cta-banner">
+      <h2>מעוניינים לקבל הצעת מחיר מ-<%= mover.name %> ומתחרים נוספים?</h2>
+      <a href="/order?mover_id=<%= mover.id %>&service=<%= mover.servicesArr[0] %>" class="btn btn-primary btn-lg">מלאו טופס והשוו מחירים</a>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

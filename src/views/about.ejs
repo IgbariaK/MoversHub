@@ -1,0 +1,36 @@
+<%- include('partials/header', { pageTitle: 'אודות' }) %>
+
+<section class="page-header">
+  <div class="container">
+    <h1>אודות הובלות חומרים</h1>
+    <p>הפלטפורמה שמחברת בין לקוחות למובילים מהימנים - בשקיפות מלאה על המחיר</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container narrow about-content">
+    <p>
+      <strong>הובלות חומרים</strong> היא פלטפורמת השוואת מחירים לשירותי הובלה בישראל. האתר מרכז
+      <strong><%= stats.moverCount %>+</strong> חברות הובלה מ-<strong><%= stats.cityCount %></strong> ערים ברחבי הארץ,
+      ומאפשר ללקוחות למלא בקשה אחת ולקבל השוואת מחירים אמיתית בין מספר מובילים - במקום להתקשר לעשרות חברות בנפרד.
+    </p>
+    <p>
+      האתר תומך במגוון רחב של שירותים: העברת דירות ומשרדים, הובלות קטנות, פינוי מחסנים ומפעלים, וכן שירותים נלווים
+      כמו אריזה מקצועית, פירוק והרכבת רהיטים, הובלות מנוף ואחסנה - הכל בהשוואת מחירים אחת ושקופה.
+    </p>
+    <h2>איך אנחנו בוחרים אילו מובילים להציג?</h2>
+    <p>
+      כל מוביל באתר עובר תהליך אימות בסיסי (מוביל "מאומת" מסומן בתג ✓), ומדורג על פי חוות דעת וביקורות של לקוחות קודמים.
+      המערכת מציגה תמיד את המובילים שמשרתים את האזור הרלוונטי לבקשה שלכם, ומחשבת עבור כל אחד מהם הערכת מחיר מותאמת אישית.
+    </p>
+    <div class="stats-row">
+      <div class="stat-box"><strong><%= stats.moverCount %>+</strong><span>מובילים</span></div>
+      <div class="stat-box"><strong><%= stats.cityCount %></strong><span>ערים</span></div>
+      <div class="stat-box"><strong>5</strong><span>קטגוריות שירות</span></div>
+      <div class="stat-box"><strong>4</strong><span>שירותים נלווים</span></div>
+    </div>
+    <p class="disclaimer">* פרויקט זה נבנה כפרויקט גמר להדגמה בלבד. שמות המובילים, המחירים והביקורות הינם נתוני דמו פיקטיביים.</p>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

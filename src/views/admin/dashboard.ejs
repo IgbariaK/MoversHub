@@ -1,0 +1,38 @@
+<%- include('../partials/header', { pageTitle: 'לוח בקרה' }) %>
+<%- include('../partials/admin-nav') %>
+
+<section class="section">
+  <div class="container">
+    <h1>לוח בקרה</h1>
+    <div class="stats-row">
+      <div class="stat-box"><strong><%= moverCount %></strong><span>מובילים</span></div>
+      <div class="stat-box"><strong><%= orderCount %></strong><span>הזמנות סה"כ</span></div>
+      <div class="stat-box"><strong><%= newOrderCount %></strong><span>הזמנות חדשות</span></div>
+      <div class="stat-box"><strong><%= confirmedOrderCount %></strong><span>הזמנות שאושרו</span></div>
+    </div>
+
+    <h2>הזמנות אחרונות</h2>
+    <div class="table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr><th>#</th><th>לקוח</th><th>שירות</th><th>מסלול</th><th>סטטוס</th><th>תאריך</th><th></th></tr>
+        </thead>
+        <tbody>
+          <% recentOrders.forEach(o => { %>
+            <tr>
+              <td>#<%= o.id %></td>
+              <td><%= o.customer_name %></td>
+              <td><%= o.service_type %></td>
+              <td><%= o.from_city %> ← <%= o.to_city %></td>
+              <td><span class="status-pill status-<%= o.status %>"><%= o.status %></span></td>
+              <td><%= o.created_at %></td>
+              <td><a href="/admin/orders/<%= o.id %>">פרטים</a></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,75 @@
+<%- include('partials/header', { pageTitle: 'השוואת מחירים' }) %>
+
+<section class="page-header">
+  <div class="container">
+    <h1>השוואת המחירים שלכם 📊</h1>
+    <p>
+      <%= serviceType ? serviceType.icon + ' ' + serviceType.label : order.service_type %> ·
+      <%= order.from_city %> ← <%= order.to_city %> ·
+      נמצאו <%= quotes.length %> הצעות מחיר
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <% if (order.status === 'confirmed' && order.chosen_mover_id) { %>
+      <div class="alert alert-success">
+        ✅ בחרתם את המוביל! פרטי ההזמנה נשלחו - המוביל ייצור עמכם קשר בהקדם לתאום סופי.
+      </div>
+    <% } %>
+
+    <% if (quotes.length === 0) { %>
+      <div class="empty-state">
+        <p>😕 לא נמצאו מובילים זמינים כרגע עבור הפרמטרים שבחרתם. נסו טווח רחב יותר או צרו קשר איתנו ישירות.</p>
+        <a href="/order" class="btn btn-primary">חזרה לטופס</a>
+      </div>
+    <% } else { %>
+      <div class="quotes-list">
+        <% quotes.forEach((q, i) => { %>
+          <article class="quote-card <%= i === 0 ? 'quote-best' : '' %> <%= order.chosen_mover_id === q.mover_id ? 'quote-chosen' : '' %>">
+            <% if (i === 0) { %><span class="quote-badge">💰 המחיר הכי משתלם</span><% } %>
+            <div class="quote-top">
+              <div class="mover-avatar" style="background: <%= q.mover_color %>"><%= q.mover_name.trim().charAt(0) %></div>
+              <div class="quote-info">
+                <h3><a href="/movers/<%= q.mover_id %>"><%= q.mover_name %></a> <% if (q.mover_verified) { %><span class="badge badge-verified">✓</span><% } %></h3>
+                <p class="mover-location">📍 <%= q.mover_city %> · ⭐ <%= q.mover_rating.toFixed(1) %> (<%= q.mover_reviews_count %> ביקורות)</p>
+              </div>
+              <div class="quote-price">
+                <span class="price-total">₪<%= q.total_price.toLocaleString('he-IL') %></span>
+                <span class="price-note">הערכת מחיר כוללת</span>
+              </div>
+            </div>
+            <details class="quote-breakdown">
+              <summary>פירוט המחיר</summary>
+              <table class="price-table">
+                <tbody>
+                  <% q.breakdown.forEach(b => { %>
+                    <tr><td><%= b.label %></td><td>₪<%= b.price.toLocaleString('he-IL') %></td></tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </details>
+            <div class="quote-actions">
+              <span class="mover-phone">☎️ <%= q.mover_phone %></span>
+              <% if (order.chosen_mover_id === q.mover_id) { %>
+                <span class="btn btn-sm btn-success" disabled>✓ נבחר</span>
+              <% } else { %>
+                <form action="/order/<%= order.id %>/choose/<%= q.mover_id %>" method="POST">
+                  <button type="submit" class="btn btn-sm btn-primary">בחרו במוביל זה</button>
+                </form>
+              <% } %>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <div class="cta-banner">
+      <h2>רוצים לנסות פרמטרים אחרים?</h2>
+      <a href="/order" class="btn btn-primary">בקשת הצעת מחיר חדשה</a>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

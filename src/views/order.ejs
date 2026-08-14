@@ -1,0 +1,109 @@
+<%- include('partials/header', { pageTitle: 'בקשת הצעת מחיר' }) %>
+
+<section class="page-header">
+  <div class="container">
+    <h1>בקשת הצעת מחיר</h1>
+    <p>מלאו את הפרטים ונציג לכם השוואת מחירים בין מובילים מתאימים - כולל שירותים נלווים</p>
+    <% if (preselectedMoverName) { %>
+      <p class="hint-banner">💡 מבקשים הצעת מחיר גם מ-<strong><%= preselectedMoverName %></strong> - הוא ייכלל בהשוואה אוטומטית אם הוא מתאים לבקשה.</p>
+    <% } %>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container narrow">
+    <% if (errors && errors.length) { %>
+      <div class="alert alert-error">אנא מלאו את כל שדות החובה המסומנים ב-*.</div>
+    <% } %>
+    <form action="/order" method="POST" class="order-form card" id="orderForm">
+      <h3>פרטי קשר</h3>
+      <div class="form-row">
+        <label>שם מלא *
+          <input type="text" name="customer_name" required value="<%= formData.customer_name || '' %>" />
+        </label>
+        <label>טלפון *
+          <input type="tel" name="phone" required value="<%= formData.phone || '' %>" placeholder="050-1234567" />
+        </label>
+      </div>
+      <label>אימייל
+        <input type="email" name="email" value="<%= formData.email || '' %>" />
+      </label>
+
+      <h3>פרטי ההובלה</h3>
+      <div class="form-row">
+        <label>סוג שירות *
+          <select name="service_type" id="serviceType" required>
+            <% serviceTypes.forEach(s => { %>
+              <option value="<%= s.key %>" <%= (formData.service_type || preselectedService) === s.key ? 'selected' : '' %>><%= s.icon %> <%= s.label %></option>
+            <% }) %>
+          </select>
+        </label>
+        <label>היקף / גודל *
+          <select name="home_size" id="homeSize" required></select>
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label>מעיר *
+          <select name="from_city" required>
+            <% cities.forEach(c => { %><option value="<%= c %>" <%= formData.from_city === c ? 'selected' : '' %>><%= c %></option><% }) %>
+          </select>
+        </label>
+        <label>לעיר *
+          <select name="to_city" required>
+            <% cities.forEach(c => { %><option value="<%= c %>" <%= formData.to_city === c ? 'selected' : '' %>><%= c %></option><% }) %>
+          </select>
+        </label>
+      </div>
+      <div class="form-row">
+        <label>כתובת מוצא (אופציונלי)
+          <input type="text" name="from_address" value="<%= formData.from_address || '' %>" />
+        </label>
+        <label>כתובת יעד (אופציונלי)
+          <input type="text" name="to_address" value="<%= formData.to_address || '' %>" />
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label>תאריך הובלה משוער
+          <input type="date" name="move_date" value="<%= formData.move_date || '' %>" />
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" name="has_elevator" <%= formData.has_elevator ? 'checked' : '' %> />
+          יש מעלית בבניין
+        </label>
+      </div>
+      <div class="form-row">
+        <label>קומה במוצא
+          <input type="number" name="floor_from" min="0" max="50" value="<%= formData.floor_from || 0 %>" />
+        </label>
+        <label>קומה ביעד
+          <input type="number" name="floor_to" min="0" max="50" value="<%= formData.floor_to || 0 %>" />
+        </label>
+      </div>
+
+      <h3>שירותים נלווים</h3>
+      <p class="section-subtitle-sm">נשווה עבורכם גם את המחירים לשירותים האלה, אם תבחרו בהם:</p>
+      <div class="addon-checkboxes">
+        <% addonServices.forEach(a => { %>
+          <label class="checkbox-card">
+            <input type="checkbox" name="addons" value="<%= a.key %>" />
+            <span><%= a.icon %> <strong><%= a.label %></strong><br /><small><%= a.unit %></small></span>
+          </label>
+        <% }) %>
+      </div>
+
+      <label>הערות נוספות
+        <textarea name="notes" rows="3"><%= formData.notes || '' %></textarea>
+      </label>
+
+      <input type="hidden" name="preferred_mover_id" value="<%= preselectedMoverId %>" />
+      <button type="submit" class="btn btn-primary btn-lg btn-block">קבלו השוואת מחירים</button>
+    </form>
+  </div>
+</section>
+
+<script>
+  window.HOME_SIZES_BY_SERVICE = <%- JSON.stringify(homeSizesByService) %>;
+</script>
+<%- include('partials/footer') %>

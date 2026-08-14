@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof pageTitle !== 'undefined' ? pageTitle + ' | הובלות חומרים' : 'הובלות חומרים - השוואת מחירי הובלה' %></title>
+  <meta name="description" content="אתר המרכז עשרות מובילים מרחבי הארץ. השוואת מחירי הובלת דירות, משרדים, מחסנים ושירותים נלווים כמו אריזה, פירוק והרכבה, מנוף ואחסנה." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚚</text></svg>" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-icon">🚚</span>
+        <span class="brand-text">הובלות<strong>חומרים</strong></span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="תפריט">☰</button>
+      <nav class="main-nav" id="mainNav">
+        <a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">בית</a>
+        <a href="/movers" class="<%= currentPath.startsWith('/movers') ? 'active' : '' %>">מובילים</a>
+        <a href="/order" class="<%= currentPath.startsWith('/order') ? 'active' : '' %>">בקשת הצעת מחיר</a>
+        <a href="/about" class="<%= currentPath === '/about' ? 'active' : '' %>">אודות</a>
+        <a href="/contact" class="<%= currentPath === '/contact' ? 'active' : '' %>">צור קשר</a>
+        <a href="/order" class="btn btn-primary nav-cta">השוואת מחירים חינם</a>
+      </nav>
+    </div>
+  </header>
+  <main>
