@@ -119,7 +119,7 @@ flowchart LR
 
         MoverLogin[Log in to mover area]
         ViewJobs[View assigned jobs + customer contact info]
-        CancelJob[Cancel a job (blocked within 24h)]
+        CancelJob["Cancel a job (blocked within 24h)"]
 
         Login[Log in to admin area]
         Dashboard[View dashboard]
