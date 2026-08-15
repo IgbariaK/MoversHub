@@ -1,11 +1,21 @@
 <%- include('partials/header', { pageTitle: 'השוואת מחירים' }) %>
 
+<%
+const ERROR_MESSAGES = {
+  NO_SLOT: 'יש לבחור שעת הובלה מתוך הרשימה.',
+  SLOT_TAKEN: 'אופס, מישהו אחר תפס את החלון הזה ממש עכשיו. בחרו שעה אחרת.',
+  NOT_WORKING_DAY: 'התאריך שנבחר אינו יום עבודה (א׳-ה׳ בלבד).',
+};
+const chosenSlotLabel = order.time_slot ? (timeSlots.find(s => s.key === order.time_slot) || {}).label : null;
+%>
+
 <section class="page-header">
   <div class="container">
     <h1>השוואת המחירים שלכם 📊</h1>
     <p>
       <%= serviceType ? serviceType.icon + ' ' + serviceType.label : order.service_type %> ·
       <%= order.from_city %> ← <%= order.to_city %> ·
+      <%= order.move_date %> ·
       נמצאו <%= quotes.length %> הצעות מחיר
     </p>
   </div>
@@ -13,10 +23,16 @@
 
 <section class="section">
   <div class="container">
+    <% if (bookingError) { %>
+      <div class="alert alert-error"><%= ERROR_MESSAGES[bookingError] || 'לא ניתן היה להשלים את ההזמנה, נסו שוב.' %></div>
+    <% } %>
+
     <% if (order.status === 'confirmed' && order.chosen_mover_id) { %>
       <div class="alert alert-success">
-        ✅ בחרתם את המוביל! פרטי ההזמנה נשלחו - המוביל ייצור עמכם קשר בהקדם לתאום סופי.
+        ✅ ההובלה שובצה ל-<strong><%= order.move_date %></strong>, חלון <strong><%= chosenSlotLabel %></strong>. המוביל ייצור עמכם קשר בהקדם לתאום סופי. תשלום במזומן בעת ההובלה.
       </div>
+    <% } else if (order.status === 'cancelled') { %>
+      <div class="alert alert-error">❌ הזמנה זו בוטלה<% if (order.cancellation_reason) { %> (<%= order.cancellation_reason %>)<% } %>. ניתן להגיש בקשה חדשה.</div>
     <% } %>
 
     <% if (quotes.length === 0) { %>
@@ -37,7 +53,7 @@
               </div>
               <div class="quote-price">
                 <span class="price-total">₪<%= q.total_price.toLocaleString('he-IL') %></span>
-                <span class="price-note">הערכת מחיר כוללת</span>
+                <span class="price-note">הערכת מחיר כוללת · מזומן</span>
               </div>
             </div>
             <details class="quote-breakdown">
@@ -52,11 +68,22 @@
             </details>
             <div class="quote-actions">
               <span class="mover-phone">☎️ <%= q.mover_phone %></span>
+
               <% if (order.chosen_mover_id === q.mover_id) { %>
-                <span class="btn btn-sm btn-success" disabled>✓ נבחר</span>
+                <span class="btn btn-sm btn-success" aria-disabled="true">✓ נבחר · <%= chosenSlotLabel %></span>
+              <% } else if (order.chosen_mover_id) { %>
+                <span class="muted-note">מוביל אחר כבר נבחר עבור הזמנה זו</span>
+              <% } else if (q.availableSlots.length === 0) { %>
+                <span class="muted-note">🚫 תפוס בתאריך <%= order.move_date %></span>
               <% } else { %>
-                <form action="/order/<%= order.id %>/choose/<%= q.mover_id %>" method="POST">
-                  <button type="submit" class="btn btn-sm btn-primary">בחרו במוביל זה</button>
+                <form action="/order/<%= order.id %>/choose/<%= q.mover_id %>" method="POST" class="slot-picker-form">
+                  <select name="time_slot" required aria-label="בחרו שעת הובלה">
+                    <option value="" disabled selected>בחרו שעה</option>
+                    <% q.availableSlots.forEach(s => { %>
+                      <option value="<%= s.key %>"><%= s.label %></option>
+                    <% }) %>
+                  </select>
+                  <button type="submit" class="btn btn-sm btn-primary">אשרו הזמנה</button>
                 </form>
               <% } %>
             </div>

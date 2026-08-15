@@ -1,28 +1,57 @@
 <%- include('../partials/header', { pageTitle: 'הזמנה #' + order.id }) %>
 <%- include('../partials/admin-nav') %>
 
+<%
+const slot = order.time_slot ? timeSlots.find(s => s.key === order.time_slot) : null;
+%>
+
 <section class="section">
   <div class="container">
-    <a href="/admin/orders">← חזרה לרשימת הזמנות</a>
-    <h1>הזמנה #<%= order.id %></h1>
+    <div class="section-header-row">
+      <div>
+        <a href="/admin/orders">← חזרה לרשימת הזמנות</a>
+        <h1>הזמנה #<%= order.id %></h1>
+      </div>
+      <div class="admin-actions">
+        <a href="/admin/orders/<%= order.id %>/edit" class="btn btn-primary">עריכת הזמנה</a>
+        <% if (order.status !== 'cancelled') { %>
+          <form action="/admin/orders/<%= order.id %>/cancel" method="POST" onsubmit="return confirm('לבטל את הזמנה #<%= order.id %>?');">
+            <button type="submit" class="btn btn-ghost link-btn-danger">ביטול הזמנה</button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+
+    <span class="status-pill status-<%= order.status %>"><%= order.status %></span>
+    <% if (order.status === 'cancelled') { %>
+      <p class="muted-note">בוטל ע"י <%= order.cancelled_by === 'mover' ? 'המוביל' : 'מנהל' %> ב-<%= order.cancelled_at %><% if (order.cancellation_reason) { %> - "<%= order.cancellation_reason %>"<% } %></p>
+    <% } %>
+
     <div class="mover-detail-grid">
       <div class="card">
         <h3>פרטי לקוח</h3>
         <p><strong>שם:</strong> <%= order.customer_name %></p>
-        <p><strong>טלפון:</strong> <%= order.phone %></p>
+        <p><strong>טלפון:</strong> <a href="tel:<%= order.phone %>"><%= order.phone %></a></p>
         <p><strong>אימייל:</strong> <%= order.email || '—' %></p>
         <p><strong>הערות:</strong> <%= order.notes || '—' %></p>
+        <p><strong>תשלום:</strong> מזומן</p>
       </div>
       <div class="card">
         <h3>פרטי הובלה</h3>
         <p><strong>שירות:</strong> <%= order.service_type %> (<%= order.home_size %>)</p>
-        <p><strong>מסלול:</strong> <%= order.from_city %> ← <%= order.to_city %></p>
-        <p><strong>תאריך:</strong> <%= order.move_date || '—' %></p>
+        <p><strong>מסלול:</strong> <%= order.from_city %><%= order.from_address ? ', ' + order.from_address : '' %> ← <%= order.to_city %><%= order.to_address ? ', ' + order.to_address : '' %></p>
+        <p><strong>תאריך:</strong> <%= order.move_date || '—' %> <% if (slot) { %>· <strong>שעה:</strong> <%= slot.label %><% } %></p>
         <p><strong>קומות:</strong> <%= order.floor_from %> ← <%= order.floor_to %> (מעלית: <%= order.has_elevator ? 'כן' : 'לא' %>)</p>
         <p><strong>שירותים נלווים:</strong> <%= JSON.parse(order.addons || '[]').join(', ') || '—' %></p>
-        <p><strong>סטטוס:</strong> <span class="status-pill status-<%= order.status %>"><%= order.status %></span></p>
       </div>
     </div>
+
+    <% if (chosenMover) { %>
+      <div class="card">
+        <h3>מוביל משובץ</h3>
+        <p><a href="/admin/movers/<%= chosenMover.id %>/edit"><strong><%= chosenMover.name %></strong></a> · <%= chosenMover.city %> · ☎️ <%= chosenMover.phone %></p>
+      </div>
+    <% } %>
 
     <h2>הצעות מחיר שנשלחו (<%= quotes.length %>)</h2>
     <div class="table-wrap">

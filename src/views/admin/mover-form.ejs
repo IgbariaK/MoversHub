@@ -4,6 +4,9 @@
 <section class="section">
   <div class="container narrow">
     <h1><%= mover ? 'עריכת ' + mover.name : 'מוביל חדש' %></h1>
+    <% if (typeof errors !== 'undefined' && errors && errors.length) { %>
+      <div class="alert alert-error"><%= errors.join(' ') %></div>
+    <% } %>
     <form action="<%= mover ? '/admin/movers/' + mover.id + '/edit' : '/admin/movers/new' %>" method="POST" class="order-form card">
       <div class="form-row">
         <label>שם החברה *
@@ -73,6 +76,17 @@
         <input type="checkbox" name="verified" <%= !mover || mover.verified ? 'checked' : '' %> />
         מוביל מאומת
       </label>
+
+      <h3>כניסת מוביל למערכת</h3>
+      <p class="section-subtitle-sm">הגדירו שם משתמש וסיסמה כדי שהמוביל יוכל להתחבר ל<a href="/mover/login" target="_blank">אזור המובילים</a> ולראות את ההזמנות שלו.</p>
+      <div class="form-row">
+        <label>שם משתמש
+          <input type="text" name="username" value="<%= mover && mover.username ? mover.username : '' %>" placeholder="לדוגמה: mover<%= mover ? mover.id : '' %>" />
+        </label>
+        <label><%= mover ? 'סיסמה חדשה (השאירו ריק לשמירת הקיימת)' : 'סיסמה' %>
+          <input type="password" name="password" placeholder="<%= mover && mover.password_hash ? '••••••••' : '' %>" />
+        </label>
+      </div>
 
       <button type="submit" class="btn btn-primary btn-lg btn-block"><%= mover ? 'שמירת שינויים' : 'יצירת מוביל' %></button>
     </form>

@@ -46,6 +46,8 @@ CREATE TABLE IF NOT EXISTS movers (
   reviews_count INTEGER NOT NULL DEFAULT 0,
   verified INTEGER NOT NULL DEFAULT 1,
   color TEXT NOT NULL DEFAULT '#2563eb',
+  username TEXT,                   -- שם משתמש לכניסת המוביל למערכת (ריק = אין כניסה)
+  password_hash TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -61,6 +63,7 @@ CREATE TABLE IF NOT EXISTS orders (
   to_city TEXT NOT NULL,
   to_address TEXT,
   move_date TEXT,
+  time_slot TEXT,                     -- morning | noon | evening (ר' constants.TIME_SLOTS) - נקבע כשמוביל מאושר
   floor_from INTEGER DEFAULT 0,
   floor_to INTEGER DEFAULT 0,
   has_elevator INTEGER DEFAULT 0,
@@ -68,6 +71,10 @@ CREATE TABLE IF NOT EXISTS orders (
   notes TEXT,
   status TEXT NOT NULL DEFAULT 'new', -- new | matched | confirmed | cancelled
   chosen_mover_id INTEGER,
+  payment_method TEXT NOT NULL DEFAULT 'cash', -- כרגע רק תשלום במזומן
+  cancelled_at TEXT,
+  cancelled_by TEXT,                  -- 'mover' | 'admin'
+  cancellation_reason TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (chosen_mover_id) REFERENCES movers(id)
 );
@@ -100,5 +107,24 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 `);
+
+// מיגרציה תוספתית - מוסיפה עמודות חדשות למסדי נתונים קיימים בלי למחוק נתונים
+function ensureColumn(table, column, definition) {
+  const existing = db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
+  if (!existing.includes(column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+}
+
+ensureColumn('movers', 'username', 'TEXT');
+ensureColumn('movers', 'password_hash', 'TEXT');
+ensureColumn('orders', 'time_slot', 'TEXT');
+ensureColumn('orders', 'payment_method', "TEXT NOT NULL DEFAULT 'cash'");
+ensureColumn('orders', 'cancelled_at', 'TEXT');
+ensureColumn('orders', 'cancelled_by', 'TEXT');
+ensureColumn('orders', 'cancellation_reason', 'TEXT');
+
+// אינדקס ייחודי לשם משתמש של מוביל (מספר רשומות עם NULL מותר - זה בסדר ב-SQLite)
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_movers_username ON movers(username)');
 
 module.exports = db;

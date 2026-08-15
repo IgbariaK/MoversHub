@@ -203,6 +203,17 @@ function seed() {
     console.log(`מובילים כבר קיימים במסד (${moverCount}), דילוג על זריעת מובילים.`);
   }
 
+  // מנפיקים כניסה לדוגמה לכמה מהמובילים הראשונים, כדי שיהיה נוח לבדוק את אזור המובילים
+  const demoMovers = db.prepare('SELECT id FROM movers WHERE username IS NULL ORDER BY id LIMIT 3').all();
+  if (demoMovers.length > 0) {
+    const demoPasswordHash = bcrypt.hashSync('mover123', 10);
+    const updateMoverAuth = db.prepare('UPDATE movers SET username = ?, password_hash = ? WHERE id = ?');
+    demoMovers.forEach((m, idx) => {
+      updateMoverAuth.run(`mover${m.id}`, demoPasswordHash, m.id);
+    });
+    console.log(`נוצרו כניסות דמו למובילים: ${demoMovers.map((m) => `mover${m.id}`).join(', ')} (סיסמה: mover123)`);
+  }
+
   const adminUsername = process.env.ADMIN_USERNAME || 'admin';
   const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
   const existingAdmin = db.prepare('SELECT id FROM admin_users WHERE username = ?').get(adminUsername);

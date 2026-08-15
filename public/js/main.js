@@ -32,6 +32,22 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     };
     serviceSelect.addEventListener('change', () => populateHomeSizes());
-    populateHomeSizes();
+    populateHomeSizes(window.PRESELECTED_HOME_SIZE || null);
+  }
+
+  // טופס הזמנה - אזהרה מיידית אם נבחר יום שישי/שבת (אנחנו עובדים א'-ה' בלבד)
+  const moveDateInput = document.getElementById('moveDate');
+  const moveDateWarning = document.getElementById('moveDateWarning');
+  const orderSubmitBtn = document.querySelector('#orderForm button[type=submit]');
+  if (moveDateInput && moveDateWarning) {
+    const checkWorkingDay = () => {
+      if (!moveDateInput.value) return;
+      const day = new Date(`${moveDateInput.value}T00:00:00`).getDay();
+      const isBadDay = day === 5 || day === 6; // שישי/שבת
+      moveDateWarning.hidden = !isBadDay;
+      if (orderSubmitBtn) orderSubmitBtn.disabled = isBadDay;
+    };
+    moveDateInput.addEventListener('change', checkWorkingDay);
+    checkWorkingDay();
   }
 });

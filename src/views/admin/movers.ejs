@@ -10,7 +10,7 @@
     <div class="table-wrap">
       <table class="admin-table">
         <thead>
-          <tr><th>שם</th><th>עיר</th><th>שירותים</th><th>דירוג</th><th>מקדם מחיר</th><th>מאומת</th><th></th></tr>
+          <tr><th>שם</th><th>עיר</th><th>שירותים</th><th>דירוג</th><th>מקדם מחיר</th><th>מאומת</th><th>כניסה</th><th></th></tr>
         </thead>
         <tbody>
           <% movers.forEach(m => { %>
@@ -21,6 +21,7 @@
               <td>⭐ <%= m.rating.toFixed(1) %></td>
               <td><%= m.price_factor %></td>
               <td><%= m.verified ? '✓' : '—' %></td>
+              <td><%= m.username ? '🔑 ' + m.username : '—' %></td>
               <td class="admin-actions">
                 <a href="/admin/movers/<%= m.id %>/edit">עריכה</a>
                 <form action="/admin/movers/<%= m.id %>/delete" method="POST" onsubmit="return confirm('למחוק את <%= m.name %>?');">

@@ -1,8 +1,9 @@
 const express = require('express');
 const router = express.Router();
-const { CITIES } = require('../constants');
+const { CITIES, TIME_SLOTS } = require('../constants');
 const { getHomeSizeOptions, getHomeSizeLabel } = require('../pricing');
 const models = require('../models');
+const availability = require('../availability');
 
 router.get('/', (req, res) => {
   const serviceTypes = models.getServiceTypes();
@@ -55,17 +56,30 @@ router.get('/order', (req, res) => {
     preselectedMoverId,
     preselectedService,
     preselectedMoverName: preselectedMover ? preselectedMover.name : null,
+    minDate: nextWorkingDayISO(),
     errors: null,
     formData: {},
   });
 });
 
+function nextWorkingDayISO() {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  while (!availability.isWorkingDay(d.toISOString().slice(0, 10))) {
+    d.setDate(d.getDate() + 1);
+  }
+  return d.toISOString().slice(0, 10);
+}
+
 router.post('/order', (req, res) => {
   const body = req.body;
   const errors = [];
-  const required = ['customer_name', 'phone', 'service_type', 'home_size', 'from_city', 'to_city'];
+  const required = ['customer_name', 'phone', 'service_type', 'home_size', 'from_city', 'to_city', 'move_date'];
   for (const field of required) {
     if (!body[field] || String(body[field]).trim() === '') errors.push(field);
+  }
+  if (body.move_date && !errors.includes('move_date') && !availability.isWorkingDay(body.move_date)) {
+    errors.push('move_date_not_working_day');
   }
 
   if (errors.length) {
@@ -83,6 +97,7 @@ router.post('/order', (req, res) => {
       preselectedMoverId: '',
       preselectedService: body.service_type || '',
       preselectedMoverName: null,
+      minDate: nextWorkingDayISO(),
       errors,
       formData: body,
     });
@@ -117,9 +132,14 @@ router.get('/order/:id/results', (req, res) => {
 
   let quotes = models.getQuotesForOrder(order.id);
   if (quotes.length === 0) {
-    const generated = models.generateQuotesForOrder(order);
+    models.generateQuotesForOrder(order);
     quotes = models.getQuotesForOrder(order.id);
   }
+
+  // עבור כל מוביל בהשוואה, נבדוק אילו חלונות הובלה פנויים לו בתאריך המבוקש
+  quotes.forEach((q) => {
+    q.availableSlots = availability.getAvailableSlots(q.mover_id, order.move_date);
+  });
 
   const serviceType = models.getServiceType(order.service_type);
   res.render('order-results', {
@@ -127,11 +147,22 @@ router.get('/order/:id/results', (req, res) => {
     quotes,
     serviceType,
     getHomeSizeLabel,
+    timeSlots: TIME_SLOTS,
+    bookingError: req.query.error || null,
   });
 });
 
 router.post('/order/:id/choose/:moverId', (req, res) => {
-  models.chooseMoverForOrder(req.params.id, req.params.moverId);
+  const { time_slot } = req.body;
+  const order = models.getOrderById(req.params.id);
+  if (!order) return res.status(404).render('404');
+  if (!time_slot) {
+    return res.redirect(`/order/${req.params.id}/results?error=NO_SLOT`);
+  }
+  const result = models.chooseMoverForOrder(req.params.id, parseInt(req.params.moverId, 10), order.move_date, time_slot);
+  if (!result.ok) {
+    return res.redirect(`/order/${req.params.id}/results?error=${result.error}`);
+  }
   res.redirect(`/order/${req.params.id}/results`);
 });
 

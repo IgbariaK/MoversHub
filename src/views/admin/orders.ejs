@@ -3,11 +3,14 @@
 
 <section class="section">
   <div class="container">
-    <h1>הזמנות (<%= orders.length %>)</h1>
+    <div class="section-header-row">
+      <h1>הזמנות (<%= orders.length %>)</h1>
+      <a href="/admin/orders/new" class="btn btn-primary">+ הזמנה חדשה</a>
+    </div>
     <div class="table-wrap">
       <table class="admin-table">
         <thead>
-          <tr><th>#</th><th>לקוח</th><th>טלפון</th><th>שירות</th><th>מסלול</th><th>סטטוס</th><th>תאריך</th><th></th></tr>
+          <tr><th>#</th><th>לקוח</th><th>טלפון</th><th>שירות</th><th>מסלול</th><th>תאריך/שעה</th><th>סטטוס</th><th></th></tr>
         </thead>
         <tbody>
           <% orders.forEach(o => { %>
@@ -17,9 +20,12 @@
               <td><%= o.phone %></td>
               <td><%= o.service_type %></td>
               <td><%= o.from_city %> ← <%= o.to_city %></td>
+              <td><%= o.move_date || '—' %><% if (o.time_slot) { %> · <%= o.time_slot %><% } %></td>
               <td><span class="status-pill status-<%= o.status %>"><%= o.status %></span></td>
-              <td><%= o.created_at %></td>
-              <td><a href="/admin/orders/<%= o.id %>">פרטים</a></td>
+              <td class="admin-actions">
+                <a href="/admin/orders/<%= o.id %>">פרטים</a>
+                <a href="/admin/orders/<%= o.id %>/edit">עריכה</a>
+              </td>
             </tr>
           <% }) %>
         </tbody>

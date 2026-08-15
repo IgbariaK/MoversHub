@@ -1,0 +1,23 @@
+<%- include('../partials/header', { pageTitle: 'כניסת מובילים' }) %>
+
+<section class="section">
+  <div class="container narrow" style="max-width:420px;">
+    <h1 style="text-align:center;">🚚 כניסת מובילים</h1>
+    <p style="text-align:center;">האזור האישי שלכם לניהול ההזמנות שנקבעו לכם</p>
+    <% if (error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+    <form action="/mover/login" method="POST" class="order-form card">
+      <label>שם משתמש
+        <input type="text" name="username" required autofocus />
+      </label>
+      <label>סיסמה
+        <input type="password" name="password" required />
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">כניסה</button>
+    </form>
+    <p style="text-align:center;font-size:0.85rem;">שם משתמש וסיסמה מונפקים ע"י מנהל האתר.</p>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

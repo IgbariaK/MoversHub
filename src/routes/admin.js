@@ -3,7 +3,8 @@ const router = express.Router();
 const bcrypt = require('bcryptjs');
 const models = require('../models');
 const requireAdmin = require('../middleware/requireAdmin');
-const { CITIES } = require('../constants');
+const { CITIES, TIME_SLOTS } = require('../constants');
+const { getHomeSizeOptions } = require('../pricing');
 
 router.get('/login', (req, res) => {
   if (req.session.adminUsername) return res.redirect('/admin');
@@ -54,8 +55,18 @@ router.get('/movers/new', (req, res) => {
 });
 
 router.post('/movers/new', (req, res) => {
-  saveMoverFromBody(req.body);
-  res.redirect('/admin/movers');
+  try {
+    saveMoverFromBody(req.body);
+    res.redirect('/admin/movers');
+  } catch (err) {
+    res.status(400).render('admin/mover-form', {
+      mover: null,
+      serviceTypes: models.getServiceTypes(),
+      addonServices: models.getAddonServices(),
+      cities: CITIES,
+      errors: [usernameTakenOrGeneric(err)],
+    });
+  }
 });
 
 router.get('/movers/:id/edit', (req, res) => {
@@ -71,9 +82,24 @@ router.get('/movers/:id/edit', (req, res) => {
 });
 
 router.post('/movers/:id/edit', (req, res) => {
-  saveMoverFromBody(req.body, req.params.id);
-  res.redirect('/admin/movers');
+  try {
+    saveMoverFromBody(req.body, req.params.id);
+    res.redirect('/admin/movers');
+  } catch (err) {
+    res.status(400).render('admin/mover-form', {
+      mover: models.getMoverById(req.params.id),
+      serviceTypes: models.getServiceTypes(),
+      addonServices: models.getAddonServices(),
+      cities: CITIES,
+      errors: [usernameTakenOrGeneric(err)],
+    });
+  }
 });
+
+function usernameTakenOrGeneric(err) {
+  if (err && err.code === 'SQLITE_CONSTRAINT_UNIQUE') return 'שם המשתמש כבר תפוס ע"י מוביל אחר. בחרו שם אחר.';
+  return 'שגיאה בשמירת המוביל. נסו שוב.';
+}
 
 router.post('/movers/:id/delete', (req, res) => {
   models.deleteMover(req.params.id);
@@ -85,12 +111,87 @@ router.get('/orders', (req, res) => {
   res.render('admin/orders', { orders });
 });
 
+function homeSizesByService() {
+  const serviceTypes = models.getServiceTypes();
+  const map = {};
+  serviceTypes.forEach((s) => {
+    map[s.key] = getHomeSizeOptions(s.key);
+  });
+  return map;
+}
+
+router.get('/orders/new', (req, res) => {
+  res.render('admin/order-form', {
+    order: null,
+    movers: models.listMovers(),
+    serviceTypes: models.getServiceTypes(),
+    addonServices: models.getAddonServices(),
+    cities: CITIES,
+    timeSlots: TIME_SLOTS,
+    homeSizesByService: homeSizesByService(),
+  });
+});
+
+router.post('/orders/new', (req, res) => {
+  const id = models.adminCreateOrder(orderDataFromBody(req.body));
+  res.redirect(`/admin/orders/${id}`);
+});
+
 router.get('/orders/:id', (req, res) => {
   const order = models.getOrderById(req.params.id);
   if (!order) return res.status(404).send('הזמנה לא נמצאה');
   const quotes = models.getQuotesForOrder(order.id);
-  res.render('admin/order-detail', { order, quotes });
+  const chosenMover = order.chosen_mover_id ? models.getMoverById(order.chosen_mover_id) : null;
+  res.render('admin/order-detail', { order, quotes, chosenMover, timeSlots: TIME_SLOTS });
 });
+
+router.get('/orders/:id/edit', (req, res) => {
+  const order = models.getOrderById(req.params.id);
+  if (!order) return res.status(404).send('הזמנה לא נמצאה');
+  res.render('admin/order-form', {
+    order,
+    movers: models.listMovers(),
+    serviceTypes: models.getServiceTypes(),
+    addonServices: models.getAddonServices(),
+    cities: CITIES,
+    timeSlots: TIME_SLOTS,
+    homeSizesByService: homeSizesByService(),
+  });
+});
+
+router.post('/orders/:id/edit', (req, res) => {
+  models.adminUpdateOrder(req.params.id, orderDataFromBody(req.body));
+  res.redirect(`/admin/orders/${req.params.id}`);
+});
+
+router.post('/orders/:id/cancel', (req, res) => {
+  models.adminCancelOrder(req.params.id, req.body.reason || 'בוטל ע"י מנהל האתר');
+  res.redirect(req.get('referer') || `/admin/orders/${req.params.id}`);
+});
+
+function orderDataFromBody(body) {
+  const addons = Array.isArray(body.addons) ? body.addons : body.addons ? [body.addons] : [];
+  return {
+    customer_name: body.customer_name,
+    phone: body.phone,
+    email: body.email || null,
+    service_type: body.service_type,
+    home_size: body.home_size,
+    from_city: body.from_city,
+    from_address: body.from_address || null,
+    to_city: body.to_city,
+    to_address: body.to_address || null,
+    move_date: body.move_date || null,
+    time_slot: body.time_slot || null,
+    floor_from: parseInt(body.floor_from, 10) || 0,
+    floor_to: parseInt(body.floor_to, 10) || 0,
+    has_elevator: body.has_elevator ? 1 : 0,
+    addons: JSON.stringify(addons),
+    notes: body.notes || null,
+    status: body.status || 'confirmed',
+    chosen_mover_id: body.chosen_mover_id ? parseInt(body.chosen_mover_id, 10) : null,
+  };
+}
 
 function saveMoverFromBody(body, id) {
   const services = Array.isArray(body.services) ? body.services : body.services ? [body.services] : [];
@@ -120,6 +221,8 @@ function saveMoverFromBody(body, id) {
     reviews_count: parseInt(body.reviews_count, 10) || 0,
     verified: body.verified ? 1 : 0,
     color: body.color || '#2563eb',
+    username: body.username && body.username.trim() ? body.username.trim() : null,
+    password_hash: body.password && body.password.trim() ? bcrypt.hashSync(body.password.trim(), 10) : null,
   };
 
   if (id) {

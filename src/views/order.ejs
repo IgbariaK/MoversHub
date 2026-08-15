@@ -12,7 +12,9 @@
 
 <section class="section">
   <div class="container narrow">
-    <% if (errors && errors.length) { %>
+    <% if (errors && errors.includes('move_date_not_working_day')) { %>
+      <div class="alert alert-error">⚠️ אנחנו פועלים בימים ראשון-חמישי בלבד. אנא בחרו תאריך אחר.</div>
+    <% } else if (errors && errors.length) { %>
       <div class="alert alert-error">אנא מלאו את כל שדות החובה המסומנים ב-*.</div>
     <% } %>
     <form action="/order" method="POST" class="order-form card" id="orderForm">
@@ -65,14 +67,16 @@
       </div>
 
       <div class="form-row">
-        <label>תאריך הובלה משוער
-          <input type="date" name="move_date" value="<%= formData.move_date || '' %>" />
+        <label>תאריך הובלה *
+          <input type="date" name="move_date" id="moveDate" required min="<%= minDate %>" value="<%= formData.move_date || '' %>" />
+          <small id="moveDateWarning" class="field-warning" hidden>⚠️ אנחנו עובדים בימים ראשון-חמישי בלבד - בחרו תאריך אחר</small>
         </label>
         <label class="checkbox-label">
           <input type="checkbox" name="has_elevator" <%= formData.has_elevator ? 'checked' : '' %> />
           יש מעלית בבניין
         </label>
       </div>
+      <p class="section-subtitle-sm">🕒 שעת ההובלה תיבחר בשלב הבא, מתוך החלונות הפנויים אצל המוביל שתבחרו (ימי א'-ה', עד 3 הובלות ביום לכל מוביל).</p>
       <div class="form-row">
         <label>קומה במוצא
           <input type="number" name="floor_from" min="0" max="50" value="<%= formData.floor_from || 0 %>" />
@@ -105,5 +109,6 @@
 
 <script>
   window.HOME_SIZES_BY_SERVICE = <%- JSON.stringify(homeSizesByService) %>;
+  window.PRESELECTED_HOME_SIZE = <%- JSON.stringify(formData.home_size || null) %>;
 </script>
 <%- include('partials/footer') %>

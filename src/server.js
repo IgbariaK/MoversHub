@@ -11,6 +11,7 @@ require('./seed');
 const pagesRouter = require('./routes/pages');
 const apiRouter = require('./routes/api');
 const adminRouter = require('./routes/admin');
+const moverRouter = require('./routes/mover');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -36,12 +37,14 @@ app.use((req, res, next) => {
   res.locals.currentPath = req.path;
   res.locals.currentYear = new Date().getFullYear();
   res.locals.isAdmin = !!req.session.adminUsername;
+  res.locals.isMover = !!req.session.moverId;
   next();
 });
 
 app.use('/', pagesRouter);
 app.use('/api', apiRouter);
 app.use('/admin', adminRouter);
+app.use('/mover', moverRouter);
 
 app.use((req, res) => {
   res.status(404).render('404');

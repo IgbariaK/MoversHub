@@ -1,0 +1,85 @@
+<%- include('../partials/header', { pageTitle: 'אזור המוביל' }) %>
+
+<div class="admin-nav">
+  <div class="container admin-nav-inner">
+    <span style="color:#fff;font-weight:600;">🚚 שלום, <%= mover.name %></span>
+    <a href="/movers/<%= mover.id %>" target="_blank">הפרופיל הציבורי שלי</a>
+    <form action="/mover/logout" method="POST" class="admin-logout-form">
+      <button type="submit" class="link-btn">יציאה</button>
+    </form>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <h1>ההזמנות שלי</h1>
+    <% if (error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <div class="stats-row">
+      <div class="stat-box"><strong><%= upcoming.length %></strong><span>הזמנות פעילות</span></div>
+      <div class="stat-box"><strong><%= cancelled.length %></strong><span>הזמנות שבוטלו</span></div>
+      <div class="stat-box"><strong>3</strong><span>מקסימום עבודות ביום</span></div>
+      <div class="stat-box"><strong>א'-ה'</strong><span>ימי עבודה</span></div>
+    </div>
+
+    <h2>הזמנות פעילות</h2>
+    <% if (upcoming.length === 0) { %>
+      <div class="empty-state"><p>אין לכם כרגע הזמנות משובצות.</p></div>
+    <% } else { %>
+      <div class="quotes-list">
+        <% upcoming.forEach(o => { %>
+          <article class="quote-card">
+            <div class="quote-top">
+              <div class="quote-info">
+                <h3>#<%= o.id %> · <%= o.customer_name %></h3>
+                <p class="mover-location">📅 <%= o.move_date || 'לא נקבע' %> · 🕒 <%= o.slotLabel || 'לא נקבע' %></p>
+              </div>
+              <div class="quote-price">
+                <span class="status-pill status-confirmed">מאושר</span>
+                <span class="price-note">תשלום: מזומן</span>
+              </div>
+            </div>
+            <table class="price-table">
+              <tbody>
+                <tr><td>📞 טלפון</td><td><a href="tel:<%= o.phone %>"><%= o.phone %></a></td></tr>
+                <% if (o.email) { %><tr><td>✉️ אימייל</td><td><%= o.email %></td></tr><% } %>
+                <tr><td>🧭 שירות</td><td><%= o.service_type %> · <%= o.homeSizeLabel %></td></tr>
+                <tr><td>📍 מוצא</td><td><%= o.from_city %><%= o.from_address ? ', ' + o.from_address : '' %></td></tr>
+                <tr><td>📍 יעד</td><td><%= o.to_city %><%= o.to_address ? ', ' + o.to_address : '' %></td></tr>
+                <% if (o.addonsArr.length) { %><tr><td>➕ שירותים נלווים</td><td><%= o.addonsArr.join(', ') %></td></tr><% } %>
+                <% if (o.notes) { %><tr><td>📝 הערות</td><td><%= o.notes %></td></tr><% } %>
+              </tbody>
+            </table>
+            <div class="quote-actions">
+              <% if (o.canCancel) { %>
+                <form action="/mover/orders/<%= o.id %>/cancel" method="POST" onsubmit="return confirm('לבטל את ההזמנה של <%= o.customer_name %>?');">
+                  <button type="submit" class="btn btn-sm btn-ghost link-btn-danger">ביטול הזמנה</button>
+                </form>
+              <% } else { %>
+                <span class="muted-note">🔒 לא ניתן לבטל - נותרו פחות מ-24 שעות למועד ההובלה</span>
+              <% } %>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <% if (cancelled.length > 0) { %>
+      <h2 style="margin-top:2rem;">הזמנות שבוטלו</h2>
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>#</th><th>לקוח</th><th>תאריך</th><th>בוטל ע"י</th></tr></thead>
+          <tbody>
+            <% cancelled.forEach(o => { %>
+              <tr><td>#<%= o.id %></td><td><%= o.customer_name %></td><td><%= o.move_date || '—' %></td><td><%= o.cancelled_by === 'admin' ? 'מנהל' : 'אני' %></td></tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

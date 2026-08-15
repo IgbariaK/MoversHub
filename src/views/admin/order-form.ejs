@@ -1,0 +1,130 @@
+<%- include('../partials/header', { pageTitle: order ? 'עריכת הזמנה #' + order.id : 'הזמנה חדשה' }) %>
+<%- include('../partials/admin-nav') %>
+
+<%
+const selectedAddons = order ? JSON.parse(order.addons || '[]') : [];
+%>
+
+<section class="section">
+  <div class="container narrow">
+    <h1><%= order ? 'עריכת הזמנה #' + order.id : 'הזמנה חדשה (שיבוץ ידני)' %></h1>
+    <p class="section-subtitle-sm">כמנהל, תוכלו לשבץ הזמנה ישירות למוביל ותאריך/שעה מבלי לעבור דרך שלב השוואת המחירים, וללא הגבלות זמינות.</p>
+
+    <form action="<%= order ? '/admin/orders/' + order.id + '/edit' : '/admin/orders/new' %>" method="POST" class="order-form card">
+      <h3>פרטי לקוח</h3>
+      <div class="form-row">
+        <label>שם מלא *
+          <input type="text" name="customer_name" required value="<%= order ? order.customer_name : '' %>" />
+        </label>
+        <label>טלפון *
+          <input type="tel" name="phone" required value="<%= order ? order.phone : '' %>" />
+        </label>
+      </div>
+      <label>אימייל
+        <input type="email" name="email" value="<%= order && order.email ? order.email : '' %>" />
+      </label>
+
+      <h3>פרטי ההובלה</h3>
+      <div class="form-row">
+        <label>סוג שירות *
+          <select name="service_type" id="serviceType" required>
+            <% serviceTypes.forEach(s => { %>
+              <option value="<%= s.key %>" <%= order && order.service_type === s.key ? 'selected' : '' %>><%= s.icon %> <%= s.label %></option>
+            <% }) %>
+          </select>
+        </label>
+        <label>היקף / גודל *
+          <select name="home_size" id="homeSize" required></select>
+        </label>
+      </div>
+      <div class="form-row">
+        <label>מעיר *
+          <select name="from_city" required>
+            <% cities.forEach(c => { %><option value="<%= c %>" <%= order && order.from_city === c ? 'selected' : '' %>><%= c %></option><% }) %>
+          </select>
+        </label>
+        <label>לעיר *
+          <select name="to_city" required>
+            <% cities.forEach(c => { %><option value="<%= c %>" <%= order && order.to_city === c ? 'selected' : '' %>><%= c %></option><% }) %>
+          </select>
+        </label>
+      </div>
+      <div class="form-row">
+        <label>כתובת מוצא
+          <input type="text" name="from_address" value="<%= order && order.from_address ? order.from_address : '' %>" />
+        </label>
+        <label>כתובת יעד
+          <input type="text" name="to_address" value="<%= order && order.to_address ? order.to_address : '' %>" />
+        </label>
+      </div>
+      <div class="form-row">
+        <label>קומה במוצא
+          <input type="number" name="floor_from" min="0" value="<%= order ? order.floor_from : 0 %>" />
+        </label>
+        <label>קומה ביעד
+          <input type="number" name="floor_to" min="0" value="<%= order ? order.floor_to : 0 %>" />
+        </label>
+      </div>
+      <label class="checkbox-label">
+        <input type="checkbox" name="has_elevator" <%= order && order.has_elevator ? 'checked' : '' %> />
+        יש מעלית בבניין
+      </label>
+
+      <h3>שירותים נלווים</h3>
+      <div class="addon-checkboxes">
+        <% addonServices.forEach(a => { %>
+          <label class="checkbox-card">
+            <input type="checkbox" name="addons" value="<%= a.key %>" <%= selectedAddons.includes(a.key) ? 'checked' : '' %> />
+            <span><%= a.icon %> <strong><%= a.label %></strong></span>
+          </label>
+        <% }) %>
+      </div>
+
+      <h3>שיבוץ (מוביל, תאריך ושעה)</h3>
+      <p class="section-subtitle-sm">בחירה כאן היא ידנית לחלוטין - לא נבדקת זמינות אוטומטית, כדי לאפשר לכם שליטה מלאה.</p>
+      <div class="form-row">
+        <label>מוביל משובץ
+          <select name="chosen_mover_id">
+            <option value="">— ללא שיבוץ —</option>
+            <% movers.forEach(m => { %>
+              <option value="<%= m.id %>" <%= order && order.chosen_mover_id === m.id ? 'selected' : '' %>><%= m.name %> (<%= m.city %>)</option>
+            <% }) %>
+          </select>
+        </label>
+        <label>סטטוס
+          <select name="status">
+            <option value="new" <%= order && order.status === 'new' ? 'selected' : '' %>>חדש</option>
+            <option value="matched" <%= order && order.status === 'matched' ? 'selected' : '' %>>הותאמו הצעות</option>
+            <option value="confirmed" <%= !order || order.status === 'confirmed' ? 'selected' : '' %>>מאושר</option>
+            <option value="cancelled" <%= order && order.status === 'cancelled' ? 'selected' : '' %>>בוטל</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-row">
+        <label>תאריך הובלה
+          <input type="date" name="move_date" value="<%= order && order.move_date ? order.move_date : '' %>" />
+        </label>
+        <label>חלון שעות
+          <select name="time_slot">
+            <option value="">— לא נקבע —</option>
+            <% timeSlots.forEach(s => { %>
+              <option value="<%= s.key %>" <%= order && order.time_slot === s.key ? 'selected' : '' %>><%= s.label %></option>
+            <% }) %>
+          </select>
+        </label>
+      </div>
+
+      <label>הערות
+        <textarea name="notes" rows="3"><%= order && order.notes ? order.notes : '' %></textarea>
+      </label>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block"><%= order ? 'שמירת שינויים' : 'יצירת הזמנה' %></button>
+    </form>
+  </div>
+</section>
+
+<script>
+  window.HOME_SIZES_BY_SERVICE = <%- JSON.stringify(homeSizesByService) %>;
+  window.PRESELECTED_HOME_SIZE = <%- JSON.stringify(order ? order.home_size : null) %>;
+</script>
+<%- include('../partials/footer') %>
