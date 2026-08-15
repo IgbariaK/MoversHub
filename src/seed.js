@@ -203,15 +203,24 @@ function seed() {
     console.log(`מובילים כבר קיימים במסד (${moverCount}), דילוג על זריעת מובילים.`);
   }
 
-  // מנפיקים כניסה לדוגמה לכמה מהמובילים הראשונים, כדי שיהיה נוח לבדוק את אזור המובילים
-  const demoMovers = db.prepare('SELECT id FROM movers WHERE username IS NULL ORDER BY id LIMIT 3').all();
-  if (demoMovers.length > 0) {
-    const demoPasswordHash = bcrypt.hashSync('mover123', 10);
+  // כל מוביל מקבל כניסה עם שם המשתמש = מספר הטלפון שלו, וסיסמת ברירת מחדל משותפת.
+  // מנהל יכול לשנות שם משתמש/סיסמה בכל עת דרך טופס עריכת המוביל.
+  const demoPasswordHash = bcrypt.hashSync('mover123', 10);
+
+  // מובילים ללא שם משתמש בכלל (מוביל חדש, או התקנה ראשונית)
+  const withoutUsername = db.prepare('SELECT id, phone FROM movers WHERE username IS NULL').all();
+  // מובילים ששם המשתמש שלהם הוא עדיין תבנית הדמו הישנה (mover<id>) - ממירים גם אותם לטלפון
+  const oldPatternMovers = db
+    .prepare("SELECT id, phone FROM movers WHERE username = 'mover' || id")
+    .all();
+  const toMigrate = [...withoutUsername, ...oldPatternMovers];
+
+  if (toMigrate.length > 0) {
     const updateMoverAuth = db.prepare('UPDATE movers SET username = ?, password_hash = ? WHERE id = ?');
-    demoMovers.forEach((m, idx) => {
-      updateMoverAuth.run(`mover${m.id}`, demoPasswordHash, m.id);
+    toMigrate.forEach((m) => {
+      updateMoverAuth.run(m.phone, demoPasswordHash, m.id);
     });
-    console.log(`נוצרו כניסות דמו למובילים: ${demoMovers.map((m) => `mover${m.id}`).join(', ')} (סיסמה: mover123)`);
+    console.log(`הונפקה כניסה (שם משתמש = טלפון, סיסמה: mover123) ל-${toMigrate.length} מובילים.`);
   }
 
   const adminUsername = process.env.ADMIN_USERNAME || 'admin';

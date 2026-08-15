@@ -78,13 +78,16 @@
       </label>
 
       <h3>כניסת מוביל למערכת</h3>
-      <p class="section-subtitle-sm">הגדירו שם משתמש וסיסמה כדי שהמוביל יוכל להתחבר ל<a href="/mover/login" target="_blank">אזור המובילים</a> ולראות את ההזמנות שלו.</p>
+      <p class="section-subtitle-sm">
+        כל מוביל מקבל כניסה אוטומטית ל<a href="/mover/login" target="_blank">אזור המובילים</a> - שם המשתמש הוא מספר הטלפון שלו וסיסמת ברירת המחדל היא <code>mover123</code>.
+        השאירו את השדות ריקים כדי להשתמש בברירת המחדל, או קבעו שם משתמש/סיסמה מותאמים אישית.
+      </p>
       <div class="form-row">
-        <label>שם משתמש
-          <input type="text" name="username" value="<%= mover && mover.username ? mover.username : '' %>" placeholder="לדוגמה: mover<%= mover ? mover.id : '' %>" />
+        <label>שם משתמש (ריק = מספר הטלפון)
+          <input type="text" name="username" value="<%= mover && mover.username ? mover.username : '' %>" placeholder="<%= mover ? mover.phone : 'יוגדר לפי הטלפון' %>" />
         </label>
-        <label><%= mover ? 'סיסמה חדשה (השאירו ריק לשמירת הקיימת)' : 'סיסמה' %>
-          <input type="password" name="password" placeholder="<%= mover && mover.password_hash ? '••••••••' : '' %>" />
+        <label><%= mover ? 'סיסמה חדשה (ריק = שמירת הקיימת)' : 'סיסמה (ריק = mover123)' %>
+          <input type="password" name="password" placeholder="<%= mover && mover.password_hash ? '••••••••' : 'mover123' %>" />
         </label>
       </div>
 

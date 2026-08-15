@@ -41,7 +41,7 @@ npm start
 
 Open [http://localhost:3000](http://localhost:3000).
 
-On the first run, the application automatically creates `data/movers.db` and seeds it with approximately 42 sample movers, five service types, four add-on services, an administrator account, and a few demo mover logins (see below).
+On the first run, the application automatically creates `data/movers.db` and seeds it with approximately 42 sample movers (each with a login, see below), five service types, four add-on services, and an administrator account.
 
 For automatic restart during development:
 
@@ -68,11 +68,11 @@ ADMIN_PASSWORD=admin123
 
 The admin area is available at `/admin`. The default credentials are `admin` / `admin123`; they can be changed with environment variables before the administrator is seeded for the first time.
 
-### Demo Mover Logins
+### Mover Logins
 
-Every time the app starts, `seed.js` issues a login to any mover that doesn't have one yet, starting with the lowest mover IDs, so the mover area (`/mover/login`) always has a few accounts ready to test with. The password for all auto-issued demo accounts is **`mover123`**; the username is `mover<id>` (e.g. `mover1`, `mover2`, `mover3`). Check the server console output on startup to see exactly which usernames were (re)issued, or open **Admin → Movers → Edit** for any mover to see or change their username and set a new password.
+Every mover gets a login by default: **username = their phone number** (exactly as stored, e.g. `051-1000000`), **password = `mover123`** for everyone until an admin changes it. This is issued automatically - on every app startup for any mover missing a login, and immediately whenever an admin creates a mover through **Admin → Movers → New** without typing a custom username/password. Opening **Admin → Movers → Edit** for any mover shows their current username and lets you set a custom username or a new password at any time (leave either field blank to keep the phone-based default).
 
-Before a real submission or public deployment, you'll likely want to either remove this auto-provisioning block in `seed.js` or replace it with a fixed, documented set of demo accounts.
+On a normal restart, existing logins are left untouched. Only if the underlying SQLite file itself is wiped (e.g. Render's free tier resets its filesystem on redeploy) does everything get reseeded from scratch, which puts every mover back on the `mover123` default - that's expected and fine for this stage.
 
 ## 📁 Project Structure
 
@@ -84,7 +84,7 @@ movers-hub/
 │   ├── models.js          # Database queries and data transformations
 │   ├── pricing.js         # Quote calculation and comparison rules
 │   ├── availability.js    # Working days, daily time slots, transactional booking, 24h cancel rule
-│   ├── seed.js            # Demo movers, services, admin account, and demo mover logins
+│   ├── seed.js            # Demo movers (each with a phone-based login), services, admin account
 │   ├── constants.js       # Shared city list, time slots, working days
 │   ├── middleware/
 │   │   ├── requireAdmin.js

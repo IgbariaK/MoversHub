@@ -119,6 +119,15 @@ p { margin: 0 0 1rem; color: var(--color-text-muted); }
 .main-nav a { color: var(--color-text-muted); font-weight: 500; padding: 0.4rem 0; border-bottom: 2px solid transparent; }
 .main-nav a:hover, .main-nav a.active { color: var(--color-primary); border-color: var(--color-primary); }
 .main-nav .nav-cta { border: none; }
+.nav-mover-link {
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark) !important;
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem !important;
+  border-bottom: none !important;
+  font-weight: 600 !important;
+}
+.nav-mover-link:hover, .nav-mover-link.active { background: var(--color-primary); color: #fff !important; }
 
 /* ===== Hero ===== */
 .hero { background: linear-gradient(135deg, #eaf1ff 0%, #f7f8fb 60%); padding: 3.5rem 0; }

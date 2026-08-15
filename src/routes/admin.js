@@ -221,8 +221,13 @@ function saveMoverFromBody(body, id) {
     reviews_count: parseInt(body.reviews_count, 10) || 0,
     verified: body.verified ? 1 : 0,
     color: body.color || '#2563eb',
-    username: body.username && body.username.trim() ? body.username.trim() : null,
-    password_hash: body.password && body.password.trim() ? bcrypt.hashSync(body.password.trim(), 10) : null,
+    // ברירת מחדל: שם המשתמש הוא מספר הטלפון של המוביל, וסיסמת ברירת מחדל משותפת - ניתן לשנות ידנית בכל עת
+    username: body.username && body.username.trim() ? body.username.trim() : body.phone,
+    password_hash: body.password && body.password.trim()
+      ? bcrypt.hashSync(body.password.trim(), 10)
+      : id
+        ? null // בעריכה, שדה ריק = השארת הסיסמה הקיימת
+        : bcrypt.hashSync('mover123', 10), // ביצירה, שדה ריק = סיסמת ברירת מחדל
   };
 
   if (id) {
